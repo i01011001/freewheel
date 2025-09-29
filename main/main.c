@@ -9,7 +9,7 @@
 
 #include "fw_motor_driver.h"
 #include "fw_wifi.h"
-#include "fw_websocket.h"
+#include "fw_server.h"
 
 void app_main(void)
 {
