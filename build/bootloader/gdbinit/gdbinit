@@ -1,0 +1,2 @@
+source /home/i01011001/code/esp/projects/freewheeler/build/bootloader/gdbinit/symbols
+source /home/i01011001/code/esp/projects/freewheeler/build/bootloader/gdbinit/connect

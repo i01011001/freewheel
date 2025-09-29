@@ -1,0 +1,81 @@
+Command: ninja flash
+[1/10] Performing build step for 'bootloader'
+[1/1] cd /home/i01011001/code/esp/projects/freewheeler/build/bootloader/esp-idf/esptool_py && /home/i01011001/.espressif/python_env/idf5.5_py3.13_env/bin/python /home/i01011001/code/esp/idf/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 bootloader 0x0 /home/i01011001/code/esp/projects/freewheeler/build/bootloader/bootloader.bin
+Bootloader binary size 0x5240 bytes. 0x2dc0 bytes (36%) free.
+[2/10] No install step for 'bootloader'
+[3/10] Completed 'bootloader'
+[4/10] Building C object esp-idf/main/CMakeFiles/__idf_main.dir/main.c.obj
+[5/10] Linking C static library esp-idf/main/libmain.a
+[6/10] Generating esp-idf/esp_system/ld/sections.ld
+[7/10] Linking CXX executable main.elf
+[8/10] Generating binary image from built executable
+esptool.py v4.10.0
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+Generated /home/i01011001/code/esp/projects/freewheeler/build/main.bin
+[9/10] cd /home/i01011001/code/esp/projects/freewheeler/build/esp-idf/esptool_py && /home/i01011001/.espressif/python_env/idf5.5_py3.13_env/bin/python /home/i01011001/code/esp/idf/esp-idf/components/partition_table/check_sizes.py --offset 0x8000 partition --type app /home/i01011001/code/esp/projects/freewheeler/build/partition_table/partition-table.bin /home/i01011001/code/esp/projects/freewheeler/build/main.bin
+main.bin binary size 0xb6a20 bytes. Smallest app partition is 0x100000 bytes. 0x495e0 bytes (29%) free.
+[9/10] cd /home/i01011001/code/esp/idf/esp-idf/components/esptool_py && /nix/store/a94d5zmalqava26y3hqsnj5l11l5kl5y-cmake-3.31.7/bin/cmake -D IDF_PATH=/home/i01011001/code/esp/idf/esp-idf -D "SERIAL_TOOL=/home/i01011001/.espressif/python_env/idf5.5_py3.13_env/bin/python;;/home/i01011001/code/esp/idf/esp-idf/components/esptool_py/esptool/esptool.py;--chip;esp32s3" -D "SERIAL_TOOL_ARGS=--before=default_reset;--after=hard_reset;write_flash;@flash_args" -D WORKING_DIRECTORY=/home/i01011001/code/esp/projects/freewheeler/build -P /home/i01011001/code/esp/idf/esp-idf/components/esptool_py/run_serial_tool.cmake
+esptool.py --chip esp32s3 -p /dev/ttyACM0 -b 460800 --before=default_reset --after=hard_reset write_flash --flash_mode dio --flash_freq 80m --flash_size 2MB 0x0 bootloader/bootloader.bin 0x10000 main.bin 0x8000 partition_table/partition-table.bin
+esptool.py v4.10.0
+Serial port /dev/ttyACM0
+Connecting....
+Chip is ESP32-S3 (QFN56) (revision v0.2)
+Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)
+Crystal is 40MHz
+USB mode: USB-Serial/JTAG
+MAC: d8:3b:da:a3:fc:44
+Uploading stub...
+Running stub...
+Stub running...
+Changing baud rate to 460800
+Changed.
+Configuring flash size...
+Flash will be erased from 0x00000000 to 0x00005fff...
+Flash will be erased from 0x00010000 to 0x000c6fff...
+Flash will be erased from 0x00008000 to 0x00008fff...
+SHA digest in image updated
+Compressed 21056 bytes to 13411...
+Writing at 0x00000000... (100 %)
+Wrote 21056 bytes (13411 compressed) at 0x00000000 in 0.4 seconds (effective 415.0 kbit/s)...
+Hash of data verified.
+Compressed 748064 bytes to 469247...
+Writing at 0x00010000... (3 %)
+Writing at 0x0001c742... (6 %)
+Writing at 0x000257bc... (10 %)
+Writing at 0x000308ac... (13 %)
+Writing at 0x00036bb6... (17 %)
+Writing at 0x0003d1d2... (20 %)
+Writing at 0x00043068... (24 %)
+Writing at 0x00049170... (27 %)
+Writing at 0x0004f0ce... (31 %)
+Writing at 0x0005445b... (34 %)
+Writing at 0x00059447... (37 %)
+Writing at 0x0005ed0a... (41 %)
+Writing at 0x0006445c... (44 %)
+Writing at 0x000699b2... (48 %)
+Writing at 0x0006ee77... (51 %)
+Writing at 0x000749c2... (55 %)
+Writing at 0x0007a50f... (58 %)
+Writing at 0x0007ff0f... (62 %)
+Writing at 0x00085c9f... (65 %)
+Writing at 0x0008b742... (68 %)
+Writing at 0x000911b1... (72 %)
+Writing at 0x00096edf... (75 %)
+Writing at 0x0009c845... (79 %)
+Writing at 0x000a208d... (82 %)
+Writing at 0x000ab046... (86 %)
+Writing at 0x000b0e1c... (89 %)
+Writing at 0x000b6f81... (93 %)
+Writing at 0x000bd6e4... (96 %)
+Writing at 0x000c2a2c... (100 %)
+Wrote 748064 bytes (469247 compressed) at 0x00010000 in 5.2 seconds (effective 1154.6 kbit/s)...
+Hash of data verified.
+Compressed 3072 bytes to 103...
+Writing at 0x00008000... (100 %)
+Wrote 3072 bytes (103 compressed) at 0x00008000 in 0.1 seconds (effective 467.9 kbit/s)...
+Hash of data verified.
+
+Leaving...
+Hard resetting via RTS pin...

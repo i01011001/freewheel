@@ -1,0 +1,43 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/CMakeFiles/bootloader"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/CMakeFiles/bootloader.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/CMakeFiles/bootloader-complete.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule"
+		},
+		{
+			"file" : "/home/i01011001/code/esp/projects/freewheeler/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"bootloader"
+		],
+		"name" : "bootloader"
+	}
+}
