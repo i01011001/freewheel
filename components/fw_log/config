@@ -1,0 +1,28 @@
+config ENABLE_FW_LOG
+    bool "Enable FW log"
+    default y
+
+choice
+    prompt "Select FW log level"
+    default FW_LOG_LEVEL_I
+    depends on ENABLE_FW_LOG
+
+    config FW_LOG_LEVEL_E
+        bool "ERROR"
+    config FW_LOG_LEVEL_W
+        bool "WARNING"
+    config FW_LOG_LEVEL_I
+        bool "INFO"
+    config FW_LOG_LEVEL_D
+        bool "DEBUG"
+    config FW_LOG_LEVEL_V
+        bool "VERBOSE"
+endchoice
+
+config FW_LOG_LEVEL
+    int 
+        default 0 if FW_LOG_LEVEL_E
+        default 1 if FW_LOG_LEVEL_W
+        default 2 if FW_LOG_LEVEL_I
+        default 3 if FW_LOG_LEVEL_D
+        default 4 if FW_LOG_LEVEL_V

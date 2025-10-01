@@ -1,13 +1,16 @@
 
 #include <stdio.h>
+#include <cJSON.h>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-
 #include "driver/ledc.h"
 #include "esp_err.h"
 
-#define TOTAL_WHEELS 4
+#include "fw_databus.h"
+
+#define TOTAL_MOTORS 4
+#define TOTAL_MOTORS_PIN TOTAL_MOTORS * 2
 
 #define GPIO_FW_LEFT_P 5
 #define GPIO_FW_LEFT_N 6
@@ -35,7 +38,7 @@ void FW_motor_driver_init(void)
     {
         int gpio_pin;
         int channal;
-    } motor_cfg[TOTAL_WHEELS * 4] = {
+    } motor_cfg[TOTAL_MOTORS_PIN] = {
         {GPIO_FW_LEFT_P, LEDC_CHANNEL_0},  {GPIO_FW_LEFT_N, LEDC_CHANNEL_0},
         {GPIO_RW_LEFT_P, LEDC_CHANNEL_0},  {GPIO_RW_LEFT_N, LEDC_CHANNEL_0},
 
@@ -43,15 +46,15 @@ void FW_motor_driver_init(void)
         {GPIO_RW_RIGHT_P, LEDC_CHANNEL_1}, {GPIO_RW_RIGHT_N, LEDC_CHANNEL_1},
     };
 
-    for (int i = 0; i < TOTAL_WHEELS * 2; i++)
+    for (int i = 0; i < TOTAL_MOTORS_PIN; i++)
     {
 
         ledc_channel_config_t channel_cfg = {.gpio_num = motor_cfg[i].gpio_pin,
-                                           .speed_mode = LEDC_LOW_SPEED_MODE,
-                                           .channel = motor_cfg[i].channal,
-                                           .timer_sel = LEDC_TIMER_0,
-                                           .duty = 0,
-                                           .hpoint = 0};
+                                             .speed_mode = LEDC_LOW_SPEED_MODE,
+                                             .channel = motor_cfg[i].channal,
+                                             .timer_sel = LEDC_TIMER_0,
+                                             .duty = 0,
+                                             .hpoint = 0};
 
         ledc_channel_config(&channel_cfg);
     }
@@ -67,4 +70,8 @@ void FW_motor_driver_init(void)
     //     ledc_set_fade_time_and_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, , 5000, LEDC_FADE_WAIT_DONE);
     //     ledc_set_fade_time_and_start(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, 1024, 5000, LEDC_FADE_WAIT_DONE);
     // }
+}
+
+void FW_motor_driver_callback(FW_databus_packet_t* packet)
+{
 }
