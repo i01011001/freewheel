@@ -1,5 +1,6 @@
 
 #include <cJSON.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -19,15 +20,29 @@
 #define CHANNEL_RIGHT_FORWARD LEDC_CHANNEL_2
 #define CHANNEL_RIGHT_BACKWARD LEDC_CHANNEL_3
 
-#define GPIO_LEFT_FORWARD 5
-#define GPIO_LEFT_BACKWARD 6
-#define GPIO_RIGHT_FORWARD 7
-#define GPIO_RIGHT_BACKWARD 8
+#define GPIO_LEFT_FORWARD 15
+#define GPIO_LEFT_BACKWARD 16
+#define GPIO_RIGHT_FORWARD 17
+#define GPIO_RIGHT_BACKWARD 18
 
 #define MOTOR_ON 700
 #define MOTOR_OFF 0
 
-static void FW_motor_driver_callback(FW_databus_packet_t* packet);
+typedef struct
+{
+    int left_forward;
+    int left_backward;
+    int right_forward;
+    int right_backward;
+} fw_motor_state_t;
+
+static void fw_motor_set(fw_motor_state_t state);
+static void fw_motor_stop();
+static void fw_motor_move_forward();
+static void fw_motor_move_backward();
+static void fw_motor_turn_left();
+static void fw_motor_turn_right();
+static void fw_motor_driver_callback(FW_databus_packet_t* packet);
 
 void FW_motor_driver_init(void)
 {
@@ -64,82 +79,87 @@ void FW_motor_driver_init(void)
 
     ledc_fade_func_install(0);
 
-    FW_motor_stop();
+    fw_motor_stop();
 
-    FW_databus_register(FW_DATABUS_ENDPOINT_MOTOR_DRIVER, FW_motor_driver_callback);
+    FW_databus_register(FW_DATABUS_ENDPOINT_MOTOR_DRIVER, fw_motor_driver_callback);
 }
 
-void FW_motor_stop()
+static void fw_motor_set(fw_motor_state_t state)
 {
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, MOTOR_OFF, 0);
+    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, state.left_forward, 0);
+    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, state.left_backward, 0);
+    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, state.right_forward, 0);
+    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, state.right_backward, 0);
 }
 
-void FW_motor_move_forward()
+static void fw_motor_stop()
 {
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, MOTOR_OFF, 0);
+    fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_OFF, MOTOR_OFF, MOTOR_OFF});
 }
 
-void FW_motor_move_backward()
+static void fw_motor_move_forward()
 {
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, MOTOR_ON, 0);
+    fw_motor_set((fw_motor_state_t) {MOTOR_ON, MOTOR_OFF, MOTOR_ON, MOTOR_OFF});
 }
 
-void FW_motor_turn_left()
+static void fw_motor_move_backward()
 {
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, MOTOR_OFF, 0);
+    fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_ON, MOTOR_OFF, MOTOR_ON});
 }
 
-void FW_motor_turn_right()
+static void fw_motor_turn_left()
 {
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_FORWARD, MOTOR_ON, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_LEFT_BACKWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_FORWARD, MOTOR_OFF, 0);
-    ledc_set_duty_and_update(LEDC_LOW_SPEED_MODE, CHANNEL_RIGHT_BACKWARD, MOTOR_ON, 0);
+    fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_ON, MOTOR_ON, MOTOR_OFF});
 }
 
-static void FW_motor_driver_callback(FW_databus_packet_t* packet)
+static void fw_motor_turn_right()
+{
+    fw_motor_set((fw_motor_state_t) {MOTOR_ON, MOTOR_OFF, MOTOR_OFF, MOTOR_ON});
+}
+
+static void fw_motor_test(int x)
+{
+    fw_motor_set((fw_motor_state_t) {x == 2 ? MOTOR_ON : MOTOR_OFF, x == 1 ? MOTOR_ON : MOTOR_OFF,
+                                     x == 4 ? MOTOR_ON : MOTOR_OFF, x == 3 ? MOTOR_ON : MOTOR_OFF});
+}
+
+static void fw_motor_driver_callback(FW_databus_packet_t* packet)
 {
     if (!packet || !packet->data)
     {
         FW_LOGE(FW_LOG_TAG, "Invalid packet || data");
     }
 
-    if (strcmp(packet->data, "left") == 0)
+    int x = atoi(packet->data);
+    if (!isdigit(x))
     {
-        FW_motor_turn_left();
+        fw_motor_test(x);
+        FW_LOGI(FW_LOG_TAG, "activating %d", x);
+    }
+    else if (strncmp(packet->data, "left", 4) == 0)
+    {
+        fw_motor_turn_left();
         FW_LOGI(FW_LOG_TAG, "left");
     }
-    else if (strcmp(packet->data, "right") == 0)
+    else if (strncmp(packet->data, "right", 5) == 0)
     {
-        FW_motor_turn_right();
+        fw_motor_turn_right();
         FW_LOGI(FW_LOG_TAG, "right");
     }
-    else if (strcmp(packet->data, "front") == 0)
+    else if (strncmp(packet->data, "front", 5) == 0)
     {
-        FW_motor_move_forward();
+        fw_motor_move_forward();
         FW_LOGI(FW_LOG_TAG, "front");
     }
-    else if (strcmp(packet->data, "back") == 0)
+    else if (strncmp(packet->data, "back", 4) == 0)
     {
-        FW_motor_move_backward();
+        fw_motor_move_backward();
         FW_LOGI(FW_LOG_TAG, "back");
     }
     else
     {
         FW_LOGI(FW_LOG_TAG, "stop");
-        FW_motor_stop();
+        fw_motor_stop();
     }
 
     free(packet->data);

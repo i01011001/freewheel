@@ -6,8 +6,8 @@
 #include <lwip/sockets.h>
 #include <lwip/sys.h>
 
-#include <fw_log.h>
 #include <fw_databus.h>
+#include <fw_log.h>
 
 #define FW_LOG_TAG "FW_UDP"
 #define PORT 9999
@@ -80,15 +80,17 @@ static void fw_udp_server_task(void* pvParameters)
             FW_LOGI(FW_LOG_TAG, "%s-> %.*s", addr_str, len, rx_buffer);
 
             err = sendto(sock, "ACK\n", 4, 0, (struct sockaddr*) &source_addr, sizeof(source_addr));
-            if(err < 0)
+            if (err < 0)
             {
                 FW_LOGE(FW_LOG_TAG, "Error occurred");
                 continue;
             }
 
-            char *control = strdup(rx_buffer);
-            FW_databus_send(FW_DATABUS_ENDPOINT_SERVER, FW_DATABUS_ENDPOINT_MOTOR_DRIVER, control, strlen(control));
-
+            char* control = strdup(rx_buffer);
+            // FW_databus_send(&(FW_databus_packet_t *){FW_DATABUS_ENDPOINT_SERVER, FW_DATABUS_ENDPOINT_MOTOR_DRIVER,
+            // control, strlen(control)});
+            FW_databus_send(&(FW_databus_packet_t) {FW_DATABUS_ENDPOINT_UDP, FW_DATABUS_ENDPOINT_MOTOR_DRIVER, control,
+                                                    strlen(control)});
             // Error occurred during receiving
             // if (len < 0)
             // {
@@ -123,5 +125,3 @@ static void fw_udp_server_task(void* pvParameters)
         vTaskDelay(pdMS_TO_TICKS(10000));
     }
 }
-
-

@@ -6,6 +6,7 @@
 
 #include "fw_databus.h"
 #include "fw_log.h"
+#include "unistd.h"
 
 #define FW_LOG_TAG "FW_DATABUS"
 
@@ -28,7 +29,7 @@ void FW_databus_init()
         return;
     }
 
-    xTaskCreate(fw_databus_task, "DataBus Task", 4096, NULL, 2, NULL);
+    xTaskCreate(fw_databus_task, "DataBus Task", 4096, NULL, 6, NULL);
 }
 
 void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t callback)
@@ -44,21 +45,24 @@ void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t call
     ESP_LOGI(FW_LOG_TAG, "Registered callback to endpoint: %s", FW_databus_endpoint_to_name(endpoint));
 }
 
-void FW_databus_send(FW_databus_endpoint_t source, FW_databus_endpoint_t destination, void* data, int size)
+void FW_databus_send(FW_databus_packet_t* packet)
 {
-
-    if (!data || size <= 0)
+    if (!packet || !packet->data)
     {
-        FW_LOGI(FW_LOG_TAG, "data is empty");
+        FW_LOGI(FW_LOG_TAG, "packet || data is empty");
+        return;
     }
 
-    FW_databus_packet_t* packet = malloc(sizeof(*packet));
-    packet->source = source;
-    packet->destination = destination;
-    packet->data = data;
-    packet->size = size;
+    FW_databus_packet_t* dup_packet = malloc(sizeof(*dup_packet));
+    if (!dup_packet)
+    {
+        FW_LOGE(FW_LOG_TAG, "malloc failed");
+        return;
+    }
 
-    xQueueSend(databus_queue_handle, &packet, portMAX_DELAY);
+    memcpy(dup_packet, packet, sizeof(*packet));
+
+    xQueueSend(databus_queue_handle, &dup_packet, portMAX_DELAY);
 }
 
 char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
@@ -83,8 +87,8 @@ static void fw_databus_task(void* pvParameters)
     {
         if (xQueueReceive(databus_queue_handle, &packet, portMAX_DELAY) == pdTRUE)
         {
-            ESP_LOGI(FW_LOG_TAG, "Databus send from %s to %s", FW_databus_endpoint_to_name(packet->source),
-                     FW_databus_endpoint_to_name(packet->destination));
+            FW_LOGI(FW_LOG_TAG, "Databus send from %s to %s", FW_databus_endpoint_to_name(packet->source),
+                    FW_databus_endpoint_to_name(packet->destination));
             if (databus_handler[packet->destination].callback != NULL)
             {
                 databus_handler[packet->destination].callback(packet);

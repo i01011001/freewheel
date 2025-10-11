@@ -6,7 +6,6 @@
 #include "esp_netif_types.h"
 #include "esp_wifi_types_generic.h"
 #include "freertos/event_groups.h"
-#include "freertos/projdefs.h"
 #include "freertos/task.h"
 #include "portmacro.h"
 
