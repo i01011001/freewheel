@@ -5,6 +5,7 @@
 #include <esp_log.h>
 
 #include "fw_databus.h"
+#include "fw_log.h"
 
 #define FW_LOG_TAG "FW_DATABUS"
 
@@ -27,12 +28,12 @@ void FW_databus_init()
         return;
     }
 
-    xTaskCreate(fw_databus_task, "DataBus Task", 4096, NULL, 5, NULL);
+    xTaskCreate(fw_databus_task, "DataBus Task", 4096, NULL, 2, NULL);
 }
 
 void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t callback)
 {
-    if (endpoint < FW_DATABUS_ENDPOINT_MAX && endpoint > 0)
+    if (endpoint >= FW_DATABUS_ENDPOINT_MAX || endpoint < 0)
     {
         ESP_LOGE(FW_LOG_TAG, "Endpoint is not registered");
         return;
@@ -43,25 +44,25 @@ void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t call
     ESP_LOGI(FW_LOG_TAG, "Registered callback to endpoint: %s", FW_databus_endpoint_to_name(endpoint));
 }
 
-void FW_databus_send(FW_databus_packet_t* packet)
+void FW_databus_send(FW_databus_endpoint_t source, FW_databus_endpoint_t destination, void* data, int size)
 {
-    if(!packet)
+
+    if (!data || size <= 0)
     {
-        ESP_LOGE(FW_LOG_TAG, "databus packet is NULL");
-        return;
+        FW_LOGI(FW_LOG_TAG, "data is empty");
     }
-    
-    xQueueSend(databus_queue_handle, packet, portMAX_DELAY);
+
+    FW_databus_packet_t* packet = malloc(sizeof(*packet));
+    packet->source = source;
+    packet->destination = destination;
+    packet->data = data;
+    packet->size = size;
+
+    xQueueSend(databus_queue_handle, &packet, portMAX_DELAY);
 }
 
 char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
 {
-    if (endpoint < FW_DATABUS_ENDPOINT_MAX && endpoint > 0)
-    {
-        ESP_LOGE(FW_LOG_TAG, "Endpoint is not registered");
-        return NULL;
-    }
-
     switch (endpoint)
     {
     case FW_DATABUS_ENDPOINT_WIFI:
@@ -70,22 +71,30 @@ char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
         return "FW_DATABUS_ENDPOINT_SERVER";
     case FW_DATABUS_ENDPOINT_MOTOR_DRIVER:
         return "FW_DATABUS_ENDPOINT_MOTOR_DRIVER";
-    case FW_DATABUS_ENDPOINT_MAX:
-        return "FW_DATABUS_ENDPOINT_MAX";
+    default:
+        return "UNDEFINED";
     }
-
-    return NULL;
 }
 
 static void fw_databus_task(void* pvParameters)
 {
-    FW_databus_packet_t packet = {};
+    FW_databus_packet_t* packet = {};
     while (1)
     {
-        if (xQueueReceive(databus_queue_handle, &packet, portMAX_DELAY))
+        if (xQueueReceive(databus_queue_handle, &packet, portMAX_DELAY) == pdTRUE)
         {
-            ESP_LOGI(FW_LOG_TAG, "Databus send from %s to %s", packet.source, packet.destination);
-            databus_handler[packet.destination].callback(&packet);
+            ESP_LOGI(FW_LOG_TAG, "Databus send from %s to %s", FW_databus_endpoint_to_name(packet->source),
+                     FW_databus_endpoint_to_name(packet->destination));
+            if (databus_handler[packet->destination].callback != NULL)
+            {
+                databus_handler[packet->destination].callback(packet);
+            }
+            else
+            {
+                free(packet->data);
+                free(packet);
+                FW_LOGE(FW_LOG_TAG, "callback is not registered");
+            }
         }
     }
 }

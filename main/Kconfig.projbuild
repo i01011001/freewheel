@@ -1,0 +1,4 @@
+menu "FW Menu Configuration"
+
+    orsource "../components/fw_log/config"
+endmenu

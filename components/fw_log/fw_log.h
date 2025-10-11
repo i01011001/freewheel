@@ -10,7 +10,7 @@
 #define NOCOLOR "\033[0m"
 
 #define FW_LOG(log_level, tag, color, fmt, ...)                                                                  \
-    FW_log_output(log_level, "[%s] %s%s%s[%d]:" fmt "\r\n%s", tag, GREY, __FILENAME__, color, __LINE__, ##__VA_ARGS__, NOCOLOR)
+    FW_log_output(log_level, "[%s] %s%s[%d]:%s" fmt "\r\n%s", tag, GREY, __FILENAME__, __LINE__, color, ##__VA_ARGS__, NOCOLOR)
 
 #define FW_LOGE(tag, fmt, ...) FW_LOG(FW_LOG_LEVEL_E, tag, RED, fmt, ##__VA_ARGS__)
 #define FW_LOGW(tag, fmt, ...) FW_LOG(FW_LOG_LEVEL_W, tag, YELLOW, fmt, ##__VA_ARGS__)

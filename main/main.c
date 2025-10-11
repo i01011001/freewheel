@@ -7,9 +7,11 @@
 #include <esp_netif.h>
 #include <nvs_flash.h>
 
+#include "fw_databus.h"
 #include "fw_motor_driver.h"
 #include "fw_wifi.h"
 #include "fw_server.h"
+#include "fw_udp.h"
 
 void app_main(void)
 {
@@ -17,8 +19,10 @@ void app_main(void)
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
+    FW_databus_init();
     FW_motor_driver_init();
     FW_wifi_start();
-    FW_server_init();
-    printf("hello world\n");
+    FW_udp_start();
+    // FW_server_init();
+
 }
