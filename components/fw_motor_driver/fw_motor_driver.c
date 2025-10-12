@@ -42,7 +42,7 @@ static void fw_motor_move_forward();
 static void fw_motor_move_backward();
 static void fw_motor_turn_left();
 static void fw_motor_turn_right();
-static void fw_motor_driver_callback(FW_databus_packet_t* packet);
+static void fw_motor_driver_callback(FW_databus_packet_t packet);
 
 void FW_motor_driver_init(void)
 {
@@ -123,35 +123,35 @@ static void fw_motor_test(int x)
                                      x == 4 ? MOTOR_ON : MOTOR_OFF, x == 3 ? MOTOR_ON : MOTOR_OFF});
 }
 
-static void fw_motor_driver_callback(FW_databus_packet_t* packet)
+static void fw_motor_driver_callback(FW_databus_packet_t packet)
 {
-    if (!packet || !packet->data)
+    if (!packet.data)
     {
-        FW_LOGE(FW_LOG_TAG, "Invalid packet || data");
+        FW_LOGE(FW_LOG_TAG, "Data is empty");
     }
 
-    int x = atoi(packet->data);
-    if (!isdigit(x))
+    int x = atoi(packet.data);
+    if (1 <= x || x >= 4)
     {
         fw_motor_test(x);
         FW_LOGI(FW_LOG_TAG, "activating %d", x);
     }
-    else if (strncmp(packet->data, "left", 4) == 0)
+    else if (strncmp(packet.data, "left", 4) == 0)
     {
         fw_motor_turn_left();
         FW_LOGI(FW_LOG_TAG, "left");
     }
-    else if (strncmp(packet->data, "right", 5) == 0)
+    else if (strncmp(packet.data, "right", 5) == 0)
     {
         fw_motor_turn_right();
         FW_LOGI(FW_LOG_TAG, "right");
     }
-    else if (strncmp(packet->data, "front", 5) == 0)
+    else if (strncmp(packet.data, "front", 5) == 0)
     {
         fw_motor_move_forward();
         FW_LOGI(FW_LOG_TAG, "front");
     }
-    else if (strncmp(packet->data, "back", 4) == 0)
+    else if (strncmp(packet.data, "back", 4) == 0)
     {
         fw_motor_move_backward();
         FW_LOGI(FW_LOG_TAG, "back");
@@ -161,7 +161,4 @@ static void fw_motor_driver_callback(FW_databus_packet_t* packet)
         FW_LOGI(FW_LOG_TAG, "stop");
         fw_motor_stop();
     }
-
-    free(packet->data);
-    free(packet);
 }

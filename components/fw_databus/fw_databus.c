@@ -45,24 +45,15 @@ void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t call
     ESP_LOGI(FW_LOG_TAG, "Registered callback to endpoint: %s", FW_databus_endpoint_to_name(endpoint));
 }
 
-void FW_databus_send(FW_databus_packet_t* packet)
+void FW_databus_send(FW_databus_packet_t packet)
 {
-    if (!packet || !packet->data)
+    if (!packet.data)
     {
-        FW_LOGI(FW_LOG_TAG, "packet || data is empty");
+        FW_LOGI(FW_LOG_TAG, "Data is empty");
         return;
     }
 
-    FW_databus_packet_t* dup_packet = malloc(sizeof(*dup_packet));
-    if (!dup_packet)
-    {
-        FW_LOGE(FW_LOG_TAG, "malloc failed");
-        return;
-    }
-
-    memcpy(dup_packet, packet, sizeof(*packet));
-
-    xQueueSend(databus_queue_handle, &dup_packet, portMAX_DELAY);
+    xQueueSend(databus_queue_handle, &packet, portMAX_DELAY);
 }
 
 char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
@@ -73,6 +64,8 @@ char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
         return "FW_DATABUS_ENDPOINT_WIFI";
     case FW_DATABUS_ENDPOINT_SERVER:
         return "FW_DATABUS_ENDPOINT_SERVER";
+    case FW_DATABUS_ENDPOINT_UDP:
+        return "FW_DATABUS_ENDPOINT_UDP";
     case FW_DATABUS_ENDPOINT_MOTOR_DRIVER:
         return "FW_DATABUS_ENDPOINT_MOTOR_DRIVER";
     default:
@@ -82,23 +75,22 @@ char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
 
 static void fw_databus_task(void* pvParameters)
 {
-    FW_databus_packet_t* packet = {};
+    FW_databus_packet_t packet = {};
     while (1)
     {
         if (xQueueReceive(databus_queue_handle, &packet, portMAX_DELAY) == pdTRUE)
         {
-            FW_LOGI(FW_LOG_TAG, "Databus send from %s to %s", FW_databus_endpoint_to_name(packet->source),
-                    FW_databus_endpoint_to_name(packet->destination));
-            if (databus_handler[packet->destination].callback != NULL)
+            FW_LOGI(FW_LOG_TAG, "Databus send from %s to %s", FW_databus_endpoint_to_name(packet.source),
+                    FW_databus_endpoint_to_name(packet.destination));
+            if (databus_handler[packet.destination].callback != NULL)
             {
-                databus_handler[packet->destination].callback(packet);
+                databus_handler[packet.destination].callback(packet);
             }
             else
             {
-                free(packet->data);
-                free(packet);
                 FW_LOGE(FW_LOG_TAG, "callback is not registered");
             }
+            free(packet.data);
         }
     }
 }
