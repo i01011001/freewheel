@@ -7,6 +7,7 @@ typedef enum
     FW_DATABUS_ENDPOINT_SERVER,
     FW_DATABUS_ENDPOINT_UDP,
     FW_DATABUS_ENDPOINT_MOTOR_DRIVER,
+    FW_DATABUS_ENDPOINT_UART,
     FW_DATABUS_ENDPOINT_MAX
 } FW_databus_endpoint_t;
 
@@ -14,6 +15,7 @@ typedef enum
 {
     FW_DATABUS_DATATYPE_JSON,
     FW_DATABUS_DATATYPE_STRING,
+    FW_DATABUS_DATATYPE_MAX,
 } FW_databus_datatype_t;
 
 typedef struct
@@ -22,7 +24,7 @@ typedef struct
     FW_databus_endpoint_t destination;
     FW_databus_datatype_t type;
     void* data;
-    int size;
+    int length;
 } FW_databus_packet_t;
 
 typedef void (*databus_callback_t)(FW_databus_packet_t packet);

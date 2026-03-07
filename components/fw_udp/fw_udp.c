@@ -89,6 +89,9 @@ static void fw_udp_server_task(void* pvParameters)
             char* control = strdup(rx_buffer);
             FW_databus_send((FW_databus_packet_t) {FW_DATABUS_ENDPOINT_UDP, FW_DATABUS_ENDPOINT_MOTOR_DRIVER,
                                                    FW_DATABUS_DATATYPE_STRING, control, strlen(control)});
+
+            // FW_databus_send((FW_databus_packet_t) {FW_DATABUS_ENDPOINT_UDP, FW_DATABUS_ENDPOINT_UART,
+            //                                        FW_DATABUS_DATATYPE_STRING, control, strlen(control)});
             // Error occurred during receiving
             // if (len < 0)
             // {

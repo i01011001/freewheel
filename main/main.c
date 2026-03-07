@@ -12,6 +12,7 @@
 #include "fw_wifi.h"
 #include "fw_server.h"
 #include "fw_udp.h"
+#include "uart.h"
 
 void app_main(void)
 {
@@ -23,6 +24,7 @@ void app_main(void)
     FW_motor_driver_init();
     FW_wifi_start();
     FW_udp_start();
+    // uart_init();
     // FW_server_init();
 
 }

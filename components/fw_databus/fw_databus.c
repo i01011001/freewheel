@@ -1,12 +1,12 @@
 #include "freertos/FreeRTOS.h"
+#include "freertos/projdefs.h"
 #include "freertos/queue.h"
 #include "freertos/task.h"
-#include "portmacro.h"
 #include <esp_log.h>
 
+#include "cJSON.h"
 #include "fw_databus.h"
 #include "fw_log.h"
-#include "unistd.h"
 
 #define FW_LOG_TAG "FW_DATABUS"
 
@@ -36,7 +36,7 @@ void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t call
 {
     if (endpoint >= FW_DATABUS_ENDPOINT_MAX || endpoint < 0)
     {
-        ESP_LOGE(FW_LOG_TAG, "Endpoint is not registered");
+        ESP_LOGE(FW_LOG_TAG, "Endpoint does not exist");
         return;
     }
 
@@ -47,13 +47,27 @@ void FW_databus_register(FW_databus_endpoint_t endpoint, databus_callback_t call
 
 void FW_databus_send(FW_databus_packet_t packet)
 {
-    if (!packet.data)
+    if (!packet.data || strlen(packet.data) != packet.length)
     {
-        FW_LOGI(FW_LOG_TAG, "Data is empty");
+        FW_LOGI(FW_LOG_TAG, "Data is invalid");
         return;
     }
 
-    xQueueSend(databus_queue_handle, &packet, portMAX_DELAY);
+    if (packet.type == FW_DATABUS_DATATYPE_JSON)
+    {
+        cJSON* cj_data = cJSON_Parse(packet.data);
+        if (!cj_data)
+        {
+            FW_LOGE(FW_LOG_TAG, "Invalid json");
+            return;
+        }
+        cJSON_Delete(cj_data);
+    }
+
+    if(xQueueSend(databus_queue_handle, &packet, portMAX_DELAY) != pdTRUE)
+    {
+        free(packet.data);
+    }
 }
 
 char* FW_databus_endpoint_to_name(FW_databus_endpoint_t endpoint)
