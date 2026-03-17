@@ -7,6 +7,7 @@
 #include "driver/ledc.h"
 #include "esp_err.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/projdefs.h"
 #include "freertos/task.h"
 
 #include "fw_databus.h"
@@ -20,12 +21,15 @@
 #define CHANNEL_RIGHT_FORWARD LEDC_CHANNEL_2
 #define CHANNEL_RIGHT_BACKWARD LEDC_CHANNEL_3
 
-#define GPIO_LEFT_FORWARD 18
-#define GPIO_LEFT_BACKWARD 19
-#define GPIO_RIGHT_FORWARD 22
-#define GPIO_RIGHT_BACKWARD 238
+#define GPIO_LEFT_FORWARD 15
+#define GPIO_LEFT_BACKWARD 16
+#define GPIO_RIGHT_FORWARD 17
+#define GPIO_RIGHT_BACKWARD 18
 
-#define MOTOR_ON 900
+#define MOTOR_MAX_SPIKE_DELAY  100
+
+#define MOTOR_MAX 1023
+#define MOTOR_ON 800
 #define MOTOR_OFF 0
 
 typedef struct
@@ -99,21 +103,29 @@ static void fw_motor_stop()
 
 static void fw_motor_move_forward()
 {
+    fw_motor_set((fw_motor_state_t) {MOTOR_MAX, MOTOR_OFF, MOTOR_MAX, MOTOR_OFF});
+    vTaskDelay(pdMS_TO_TICKS(MOTOR_MAX_SPIKE_DELAY));
     fw_motor_set((fw_motor_state_t) {MOTOR_ON, MOTOR_OFF, MOTOR_ON, MOTOR_OFF});
 }
 
 static void fw_motor_move_backward()
 {
+    fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_MAX, MOTOR_OFF, MOTOR_MAX});
+    vTaskDelay(pdMS_TO_TICKS(MOTOR_MAX_SPIKE_DELAY));
     fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_ON, MOTOR_OFF, MOTOR_ON});
 }
 
 static void fw_motor_turn_left()
 {
+    fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_MAX, MOTOR_MAX, MOTOR_OFF});
+    vTaskDelay(pdMS_TO_TICKS(MOTOR_MAX_SPIKE_DELAY));
     fw_motor_set((fw_motor_state_t) {MOTOR_OFF, MOTOR_ON, MOTOR_ON, MOTOR_OFF});
 }
 
 static void fw_motor_turn_right()
 {
+    fw_motor_set((fw_motor_state_t) {MOTOR_MAX, MOTOR_OFF, MOTOR_OFF, MOTOR_MAX});
+    vTaskDelay(pdMS_TO_TICKS(MOTOR_MAX_SPIKE_DELAY));
     fw_motor_set((fw_motor_state_t) {MOTOR_ON, MOTOR_OFF, MOTOR_OFF, MOTOR_ON});
 }
 
